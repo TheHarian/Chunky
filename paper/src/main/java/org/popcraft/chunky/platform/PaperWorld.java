@@ -1,6 +1,5 @@
 package org.popcraft.chunky.platform;
 
-import io.papermc.paper.world.chunk.ChunkGenerationState;
 import org.bukkit.Effect;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -12,7 +11,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.popcraft.chunky.ChunkyPaper;
 import org.popcraft.chunky.platform.util.Location;
 import org.popcraft.chunky.util.Input;
-import org.popcraft.chunky.util.Reflection;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,8 +22,6 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 public class PaperWorld implements World {
-    private static final boolean CHUNK_GENERATION_STATE_EXISTS = Reflection.methodExists(org.bukkit.World.class, "getChunkGenerationStateAsync", int.class, int.class);
-    private static final boolean LOAD_OUTDATED_CHUNKS = Boolean.getBoolean("chunky.loadOutdatedChunks");
     private static final int TICKING_LOAD_DURATION = Input.tryInteger(System.getProperty("chunky.tickingLoadDuration")).orElse(0);
     private static final boolean AWAIT_TICKET_REMOVAL = Boolean.getBoolean("chunky.awaitTicketRemoval");
     private final JavaPlugin plugin = JavaPlugin.getPlugin(ChunkyPaper.class);
@@ -49,9 +45,6 @@ public class PaperWorld implements World {
 
     @Override
     public CompletableFuture<Boolean> isChunkGenerated(final int x, final int z) {
-        if (CHUNK_GENERATION_STATE_EXISTS) {
-            return ChunkGenerationStateCheck.isChunkGeneratedAsync(world, x, z);
-        }
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return world.isChunkGenerated(x, z);
@@ -175,15 +168,25 @@ public class PaperWorld implements World {
 
     @Override
     public void playSound(final Player player, final String sound) {
-        final String name = sound.toLowerCase();
-        final Sound soundType = Registry.SOUND_EVENT.keyStream()
-                .filter(key -> key.toString().equals(name) || key.getKey().equals(name) || key.getKey().replace('.', '_').equals(name))
-                .findFirst()
-                .map(Registry.SOUND_EVENT::get)
-                .orElse(null);
-        if (soundType == null) {
+        if (sound == null || sound.isEmpty()) {
             return;
         }
+        final String normalized = sound.toLowerCase();
+        NamespacedKey key = NamespacedKey.fromString(normalized);
+        if (key == null) {
+            key = NamespacedKey.minecraft(normalized.replace('_', '.'));
+        }
+
+        Sound soundType = Registry.SOUNDS.get(key);
+
+        if (soundType == null) {
+            try {
+                soundType = Sound.valueOf(sound.toUpperCase().replace('.', '_'));
+            } catch (IllegalArgumentException ignored) {
+                return;
+            }
+        }
+
         final Location location = player.getLocation();
         final org.bukkit.Location paperLocation = new org.bukkit.Location(world, location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
         world.playSound(paperLocation, soundType, 2f, 1f);
@@ -223,23 +226,5 @@ public class PaperWorld implements World {
             directory = paperDir;
         }
         return Files.isDirectory(directory) ? Optional.of(directory) : Optional.empty();
-    }
-
-    public String getDimension() {
-        return switch (world.getEnvironment()) {
-            case NORMAL -> "overworld";
-            case NETHER -> "nether";
-            case THE_END -> "end";
-            default -> "custom";
-        };
-    }
-
-    private static final class ChunkGenerationStateCheck {
-        private static CompletableFuture<Boolean> isChunkGeneratedAsync(final org.bukkit.World world, final int x, final int z) {
-            return world.getChunkGenerationStateAsync(x, z)
-                    .thenApply(state -> state == ChunkGenerationState.GENERATED
-                            || state == ChunkGenerationState.OUTDATED && !LOAD_OUTDATED_CHUNKS)
-                    .exceptionally(ignored -> false);
-        }
     }
 }

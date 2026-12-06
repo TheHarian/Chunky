@@ -2,7 +2,7 @@ import org.spongepowered.gradle.plugin.config.PluginLoaders
 import org.spongepowered.plugin.metadata.model.PluginDependency
 
 plugins {
-    id("org.spongepowered.gradle.plugin") version "2.3.0"
+    id("org.spongepowered.gradle.plugin") version "2.2.0"
 }
 
 dependencies {
@@ -10,7 +10,7 @@ dependencies {
 }
 
 sponge {
-    apiVersion("12.0.0")
+    apiVersion("10.0.0")
     loader {
         name(PluginLoaders.JAVA_PLAIN)
         version("1.0")

@@ -5,11 +5,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly("org.spigotmc:spigot-api:1.21.2-R0.1-SNAPSHOT")
+    compileOnly("org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT")
     compileOnly("com.github.Puremin0rez:WorldBorder:1.19") {
         isTransitive = false
     }
-    implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation(project(":chunky-common"))
     implementation(project(":chunky-paperlib"))
 }
@@ -33,7 +32,6 @@ tasks {
             exclude(project(":chunky-common"))
             exclude(project(":chunky-paperlib"))
         }
-        relocate("org.bstats", "${project.group}.${rootProject.name}.lib.bstats")
         manifest {
             attributes("paperweight-mappings-namespace" to "mojang")
         }

@@ -57,9 +57,9 @@ public final class GenerationMap {
         this.minChunkZ = selection.centerChunkZ() - selection.radiusChunksZ();
         this.chunksX = 2 * selection.radiusChunksX() + 1;
         this.chunksZ = 2 * selection.radiusChunksZ() + 1;
-        this.scale = Math.ceilDiv(Math.max(chunksX, chunksZ), MAX_SIZE);
-        this.width = Math.ceilDiv(chunksX, scale);
-        this.height = Math.ceilDiv(chunksZ, scale);
+        this.scale = 1 + (Math.max(chunksX, chunksZ) - 1) / MAX_SIZE;
+        this.width = 1 + (chunksX - 1) / scale;
+        this.height = 1 + (chunksZ - 1) / scale;
         this.pixels = new byte[width * height];
         if (scale == 1) {
             this.present = null;

@@ -4,11 +4,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.186-stable")
+    compileOnly("io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT")
     compileOnly("com.github.Puremin0rez:WorldBorder:1.19") {
         isTransitive = false
     }
-    implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation(project(":chunky-common"))
 }
 
@@ -30,7 +29,6 @@ tasks {
         minimize {
             exclude(project(":chunky-common"))
         }
-        relocate("org.bstats", "${project.group}.${rootProject.name}.lib.bstats")
         manifest {
             attributes("paperweight-mappings-namespace" to "mojang")
         }

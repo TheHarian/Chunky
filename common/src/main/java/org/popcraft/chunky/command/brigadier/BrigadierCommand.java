@@ -129,7 +129,7 @@ public abstract class BrigadierCommand<S> {
 
     private int execute(final CommandContext<S> context) {
         final Map<String, ChunkyCommand> commands = getChunky().getCommands();
-        final String input = context.getInput().substring(context.getLastChild().getNodes().getFirst().getRange().getStart());
+        final String input = context.getInput().substring(context.getLastChild().getNodes().get(0).getRange().getStart());
         final String[] tokens = input.split(" ");
         final String subCommand = tokens.length > 1 && commands.containsKey(tokens[1]) ? tokens[1] : CommandLiteral.HELP;
         final CommandArguments arguments = tokens.length > 2 ? CommandArguments.of(Arrays.copyOfRange(tokens, 2, tokens.length)) : CommandArguments.empty();

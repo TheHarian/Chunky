@@ -57,17 +57,9 @@ public class BukkitPlayer extends BukkitSender implements Player {
         final Entity vehicle = player.getVehicle();
         if (vehicle == null) {
             teleportAsync(player, loc);
-        } else if (Paper.isPaper() && player.getWorld().equals(loc.getWorld())) {
-            Paper.teleportAsyncWithPassengers(vehicle, loc);
-        } else if (Folia.isFolia() && !Folia.isTickThread(player.getLocation())) {
-            Folia.schedule(plugin, player, () -> teleport(location), 1);
         } else {
             final List<Entity> passengers = vehicle.getPassengers();
-            if (Folia.isFolia()) {
-                Folia.schedule(plugin, vehicle, vehicle::eject, 1);
-            } else {
-                vehicle.eject();
-            }
+            vehicle.eject();
             teleportAsync(player, loc).thenAcceptAsync(ignored -> {
                 teleportAsync(vehicle, loc);
                 for (final Entity passenger : passengers) {
@@ -76,18 +68,10 @@ public class BukkitPlayer extends BukkitSender implements Player {
                         playerPassenger.hideEntity(plugin, vehicle);
                         playerPassenger.showEntity(plugin, vehicle);
                     }
-                    if (Folia.isFolia()) {
-                        Folia.schedule(plugin, vehicle, () -> vehicle.addPassenger(passenger), 1);
-                    } else {
-                        vehicle.addPassenger(passenger);
-                    }
+                    vehicle.addPassenger(passenger);
                 }
             }, command -> {
-                if (Folia.isFolia()) {
-                    Folia.schedule(plugin, player, command, 1);
-                } else {
-                    plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, command, 1);
-                }
+                plugin.getServer().getScheduler().scheduleSyncDelayedTask(plugin, command, 1);
             });
         }
     }

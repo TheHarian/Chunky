@@ -10,7 +10,7 @@ subprojects {
     plugins.apply("com.gradleup.shadow")
 
     group = "${project.property("group")}"
-    version = "${project.property("version")}.${commitsSinceLastTag()}"
+    version = "${project.property("version")}"
 
     repositories {
         mavenCentral()
@@ -19,7 +19,7 @@ subprojects {
 
     java {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(25))
+            languageVersion.set(JavaLanguageVersion.of(17))
         }
         withSourcesJar()
     }
@@ -27,7 +27,7 @@ subprojects {
     tasks {
         withType<JavaCompile> {
             options.encoding = "UTF-8"
-            options.release = 25
+            options.release = 17
             options.compilerArgs.add("-Xlint:none")
         }
         jar {
@@ -63,14 +63,4 @@ subprojects {
             }
         }
     }
-}
-
-fun commitsSinceLastTag(): String {
-    val tagDescription = providers.exec {
-        commandLine("git", "describe", "--tags")
-    }.standardOutput.asText.get()
-    if (tagDescription.indexOf('-') < 0) {
-        return "0"
-    }
-    return tagDescription.split('-')[1]
 }
