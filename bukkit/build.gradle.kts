@@ -9,7 +9,6 @@ dependencies {
     compileOnly(libs.worldborder) {
         isTransitive = false
     }
-    implementation(libs.bstats.bukkit)
     implementation(project(":chunky-common"))
     implementation(project(":chunky-paperlib"))
 }
@@ -20,7 +19,6 @@ tasks {
             exclude(project(":chunky-common"))
             exclude(project(":chunky-paperlib"))
         }
-        relocate("org.bstats", "${project.group}.${rootProject.name}.lib.bstats")
         manifest {
             attributes("paperweight-mappings-namespace" to "mojang")
         }

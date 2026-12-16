@@ -5,20 +5,18 @@ import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+import java.nio.LongBuffer;
 import java.nio.charset.StandardCharsets;
 
 public final class BufferedDataInput implements DataInput {
     private static final int BUFFER_SIZE = 8192;
     private static final String[] ASCII = new String[128];
-    private static final ValueLayout.OfInt INT_BE = ValueLayout.JAVA_INT_UNALIGNED.withOrder(ByteOrder.BIG_ENDIAN);
-    private static final ValueLayout.OfLong LONG_BE = ValueLayout.JAVA_LONG_UNALIGNED.withOrder(ByteOrder.BIG_ENDIAN);
     private final byte[] buffer = new byte[BUFFER_SIZE];
     private final ByteBuffer view = ByteBuffer.wrap(buffer);
-    private final MemorySegment segment = MemorySegment.ofArray(buffer);
+    private final IntBuffer intView = view.asIntBuffer();
+    private final LongBuffer longView = view.asLongBuffer();
     private InputStream in;
     private int position;
     private int limit;
@@ -179,8 +177,16 @@ public final class BufferedDataInput implements DataInput {
                 ensure(4);
             }
             final int count = Math.min(values.length - index, (limit - position) >> 2);
-            MemorySegment.copy(segment, INT_BE, position, values, index, count);
-            position += count << 2;
+            if ((position & 3) == 0) {
+                intView.position(position >> 2);
+                intView.get(values, index, count);
+                position += count << 2;
+            } else {
+                for (int i = 0; i < count; ++i) {
+                    values[index + i] = view.getInt(position);
+                    position += 4;
+                }
+            }
             index += count;
         }
     }
@@ -192,8 +198,16 @@ public final class BufferedDataInput implements DataInput {
                 ensure(8);
             }
             final int count = Math.min(values.length - index, (limit - position) >> 3);
-            MemorySegment.copy(segment, LONG_BE, position, values, index, count);
-            position += count << 3;
+            if ((position & 7) == 0) {
+                longView.position(position >> 3);
+                longView.get(values, index, count);
+                position += count << 3;
+            } else {
+                for (int i = 0; i < count; ++i) {
+                    values[index + i] = view.getLong(position);
+                    position += 8;
+                }
+            }
             index += count;
         }
     }

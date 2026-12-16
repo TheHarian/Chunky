@@ -98,7 +98,7 @@ public class StartCommand implements ChunkyCommand {
         if (selections.isEmpty()) {
             return;
         }
-        if (selections.getFirst().radiusX() > chunky.getLimit()) {
+        if (selections.get(0).radiusX() > chunky.getLimit()) {
             sender.sendMessagePrefixed(TranslationKey.FORMAT_START_LIMIT, Formatting.number(chunky.getLimit()));
             return;
         }

@@ -38,16 +38,6 @@ sponge {
     }
 }
 
-oreDeployment {
-    apiKey().set(providers.environmentVariable("PUBLISH_TOKEN_ORE"))
-    defaultPublication {
-        projectId.set("${project.property("oreProjectId")}")
-        createForumPost.set(false)
-        versionBody.set("${project.property("description")}")
-        publishArtifacts.setFrom(tasks.shadowJar)
-    }
-}
-
 tasks {
     shadowJar {
         archiveFileName.set("${project.property("artifactName")}-Sponge-${project.version}.jar")
